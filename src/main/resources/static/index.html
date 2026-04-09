@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Tracker 🚀</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f6fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        select, input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .apply-btn {
+            background: green;
+            color: white;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 10px;
+            box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <h1>Job Tracker 🚀</h1>
+
+        <div>
+            Role:
+            <select id="role" onchange="loadJobs()">
+                <option>User</option>
+                <option>Employer</option>
+            </select>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- EMPLOYER ADD -->
+    <div id="addSection" style="display:none;">
+        <h3>Add Job</h3>
+
+        <input id="company" placeholder="Company">
+        <input id="roleInput" placeholder="Role">
+
+        <select id="status">
+            <option>Open</option>
+            <option>Hiring (1–10 positions)</option>
+            <option>Hiring (10–50 positions)</option>
+            <option>Hiring (50+ positions)</option>
+            <option>Closed</option>
+        </select>
+
+        <input id="date" type="date">
+
+        <button class="add-btn" onclick="addJob()">Add</button>
+    </div>
+
+    <hr>
+
+    <h3>All Jobs</h3>
+
+    <div id="jobs"></div>
+
+</div>
+
+<script>
+
+    function loadJobs() {
+
+        let role = document.getElementById("role").value;
+
+        document.getElementById("addSection").style.display =
+            role === "Employer" ? "block" : "none";
+
+        fetch("http://localhost:8080/jobs")
+            .then(res => res.json())
+            .then(data => {
+
+                let html = "";
+
+                data.forEach(job => {
+
+                    html += `<div class="card">
+                        <b>${job.company}</b> - ${job.role}<br>
+                        ${job.status} | ${job.date}<br><br>
+                    `;
+
+                    if (role === "User") {
+                        html += `
+                            <button class="apply-btn"
+                            onclick="applyJob(this, ${job.id})">
+                            Apply
+                            </button>
+                        `;
+                    }
+
+                    if (role === "Employer") {
+                        html += `
+                            <button class="delete-btn"
+                            onclick="deleteJob(${job.id})">
+                            Delete
+                            </button>
+                        `;
+                    }
+
+                    html += `</div>`;
+                });
+
+                document.getElementById("jobs").innerHTML = html;
+            });
+    }
+
+
+    // ADD
+    function addJob() {
+
+        let job = {
+            company: document.getElementById("company").value,
+            role: document.getElementById("roleInput").value,
+            status: document.getElementById("status").value,
+            date: document.getElementById("date").value
+        };
+
+        fetch("http://localhost:8080/jobs", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(job)
+        })
+        .then(() => loadJobs());
+    }
+
+
+    // DELETE
+    function deleteJob(id) {
+        fetch("http://localhost:8080/jobs/" + id, {
+            method: "DELETE"
+        })
+        .then(() => loadJobs());
+    }
+
+
+    // APPLY
+    function applyJob(button, jobId) {
+
+        fetch("http://localhost:8080/apply", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId: 1,
+                jobId: jobId
+            })
+        })
+        .then(() => {
+            button.innerText = "Applied";
+            button.disabled = true;
+        });
+    }
+
+
+    loadJobs();
+
+</script>
+
+</body>
+</html>
