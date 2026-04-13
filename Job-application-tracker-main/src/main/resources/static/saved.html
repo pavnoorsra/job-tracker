@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Saved Jobs ⭐</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .job-card {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 15px;
+            text-decoration: none;
+            color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Saved Jobs ⭐</h2>
+
+    <a href="index.html" class="back">⬅ Back</a>
+
+    <div id="saved"></div>
+
+</div>
+
+<script>
+
+    const userId = 1;
+
+    // STEP 1: get saved jobs
+    fetch("http://localhost:8080/saved/" + userId)
+    .then(res => res.json())
+    .then(savedJobs => {
+
+        // STEP 2: get all jobs
+        fetch("http://localhost:8080/jobs")
+        .then(res => res.json())
+        .then(allJobs => {
+
+            let html = "";
+
+            if (savedJobs.length === 0) {
+                html = "<p>No saved jobs</p>";
+            } else {
+
+                savedJobs.forEach(s => {
+
+                    let job = allJobs.find(j => j.id === s.jobId);
+
+                    if (job) {
+                        html += `
+                            <div class="job-card">
+                                <b>${job.company}</b> - ${job.role} <br>
+                                ${job.status} | ${job.date}
+                            </div>
+                        `;
+                    }
+
+                });
+
+            }
+
+            document.getElementById("saved").innerHTML = html;
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

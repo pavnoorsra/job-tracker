@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Applied Jobs 📄</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .job-card {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 15px;
+            text-decoration: none;
+            color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Applied Jobs 📄</h2>
+
+    <a href="index.html" class="back">⬅ Back</a>
+
+    <div id="apps"></div>
+
+</div>
+
+<script>
+
+    const userId = 1;
+
+    // STEP 1: get applications
+    fetch("http://localhost:8080/applications/" + userId)
+    .then(res => res.json())
+    .then(applications => {
+
+        // STEP 2: get all jobs
+        fetch("http://localhost:8080/jobs")
+        .then(res => res.json())
+        .then(allJobs => {
+
+            let html = "";
+            let shownJobs = [];
+
+            if (applications.length === 0) {
+                html = "<p>No applied jobs</p>";
+            } else {
+
+                applications.forEach(a => {
+
+                    // ❌ skip duplicates
+                    if (shownJobs.includes(a.jobId)) return;
+
+                    shownJobs.push(a.jobId);
+
+                    let job = allJobs.find(j => j.id === a.jobId);
+
+                    if (job) {
+                        html += `
+                            <div class="job-card">
+                                <b>${job.company}</b> - ${job.role} <br>
+                                ${job.status} | ${job.date} <br>
+                                <b>Status:</b> ${a.status}
+                            </div>
+                        `;
+                    }
+
+                });
+
+            }
+
+            document.getElementById("apps").innerHTML = html;
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

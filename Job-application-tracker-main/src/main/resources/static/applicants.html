@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Applicants</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fa;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Applicants</h2>
+
+    <a href="index.html" class="back">Back</a>
+
+    <div id="list"></div>
+
+</div>
+
+<script>
+
+    // 🔥 get jobId from URL
+    const params = new URLSearchParams(window.location.search);
+    const jobId = params.get("jobId");
+
+    if (!jobId) {
+        document.getElementById("list").innerHTML = "<p>No Job Selected</p>";
+    } else {
+
+        fetch("http://localhost:8080/applicants/" + jobId)
+        .then(res => res.json())
+        .then(data => {
+
+            let html = "";
+
+            if (data.length === 0) {
+                html = "<p>No applicants yet</p>";
+            } else {
+                data.forEach(a => {
+                    html += `
+                        <div class="card">
+                             User ID: ${a.userId} <br>
+                             Status: ${a.status}
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById("list").innerHTML = html;
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

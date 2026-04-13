@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Post a Job</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .back-btn {
+            background: grey;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <button class="back-btn" onclick="goBack()">Back</button>
+
+    <h2>Post a Job</h2>
+
+    <input id="company" placeholder="Company Name">
+
+    <input id="role" placeholder="Job Role">
+
+    <input id="salary" placeholder="Salary">
+
+    <select id="salaryUnit">
+        <option value="Per Hour">Per Hour</option>
+        <option value="Per Annum">Per Annum</option>
+    </select>
+
+    <textarea id="description" placeholder="Job Description"></textarea>
+
+    <select id="status">
+        <option value="Open">Open</option>
+        <option value="Hiring (1-10 positions)">Hiring (1-10 positions)</option>
+        <option value="Hiring (10-50 positions)">Hiring (10-50 positions)</option>
+        <option value="Hiring (50+ positions)">Hiring (50+ positions)</option>
+        <option value="Closed">Closed</option>
+    </select>
+
+    <label>Opening Date</label>
+    <input type="date" id="openDate">
+
+    <label>Closing Date</label>
+    <input type="date" id="closeDate">
+
+    <button onclick="postJob()">Post Job</button>
+
+</div>
+
+<script>
+
+    function goBack() {
+        window.location.href = "index.html";
+    }
+
+    function postJob() {
+
+        let job = {
+            company: document.getElementById("company").value,
+            role: document.getElementById("role").value,
+            status: document.getElementById("status").value,
+            date: document.getElementById("openDate").value
+        };
+
+        fetch("http://localhost:8080/jobs", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(job)
+        })
+        .then(res => {
+            alert("✅ Job Posted Successfully!");
+            window.location.href = "index.html";
+        });
+
+    }
+
+</script>
+
+</body>
+</html>
